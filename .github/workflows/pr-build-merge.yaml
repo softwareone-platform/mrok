@@ -179,6 +179,8 @@ jobs:
 
       - name: Generate openapi.json
         run: uv run mrok controller openapi -f json -o openapi.json
+        env:
+          MROK_CONTROLLER__AUTH__BACKENDS: "['oidc']"
 
       - name: Save openapi.json the artefacts
         uses: actions/upload-artifact@v4

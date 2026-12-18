@@ -204,6 +204,10 @@ services:
       - MROK_FRONTEND__DOMAIN=${MROK_FRONTEND_SUBDOMAIN:-ext}.${MROK_DOMAIN:-mrok.test}
       - MROK_LOGGING__RICH=false
       - MROK_LOGGING__DEBUG=false
+      - MROK_CONTROLLER__AUTH__BACKENDS=['oidc']
+      - MROK_CONTROLLER__AUTH__OIDC__CONFIG_URL=${MROK_OIDC_CONFIG_URL:-https://example.com/openid-configuration}
+      - MROK_CONTROLLER__AUTH__OIDC__AUDIENCE=${MROK_OIDC_AUDIENCE:-mrok}
+      - MROK_CONTROLLER__AUTH__OIDC__SUBJECT_CLAIM=${MROK_OIDC_SUBJECT_CLAIM:-sub}
     networks:
       mrok:
         ipv4_address: ${MROK_CONTROLLER_IP:-172.99.0.15}

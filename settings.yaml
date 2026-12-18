@@ -28,16 +28,6 @@ logging:
   rich: True
 
 controller:
-  auth:
-    backends:
-      - oidc
-      - jwt
-    oidc:
-      config_url: https://example.com/openid-configuration
-      audience: mrok
-      subject_claim: sub
-    jwt:
-      audience: mrok
   pagination:
     limit: 50
 

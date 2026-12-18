@@ -4,6 +4,8 @@ from pytest_mock import MockerFixture
 from typer.testing import CliRunner
 
 from mrok.cli import app
+from mrok.controller.errors import AuthenticationConfigError
+from tests.types import SettingsFactory
 
 
 def test_run(mocker: MockerFixture):
@@ -66,3 +68,16 @@ def test_run_with_options(mocker: MockerFixture):
             "reload": True,
         },
     )
+
+
+def test_run_without_auth_backends(mocker: MockerFixture, settings_factory: SettingsFactory):
+    mocker.patch(
+        "mrok.cli.main.get_settings",
+        return_value=settings_factory(controller={"auth": {}}),
+    )
+    mocked_standalone_app = mocker.patch("mrok.cli.commands.controller.run.StandaloneApplication")
+    runner = CliRunner()
+    result = runner.invoke(app, ["controller", "run"])
+    assert result.exit_code != 0
+    assert isinstance(result.exception, AuthenticationConfigError)
+    mocked_standalone_app.assert_not_called()

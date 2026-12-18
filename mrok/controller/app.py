@@ -9,7 +9,11 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from mrok.authentication.manager import HTTPAuthManager
 from mrok.conf import Settings, get_settings
 from mrok.controller import ROOT_PATH
-from mrok.controller.dependencies.auth import build_fastapi_auth_dependencies
+from mrok.controller.dependencies.auth import (
+    build_fastapi_auth_dependencies,
+    get_auth_settings,
+    validate_auth_settings,
+)
 from mrok.controller.openapi import generate_openapi_spec
 from mrok.controller.routes.extensions import router as extensions_router
 from mrok.controller.routes.instances import router as instances_router
@@ -58,7 +62,9 @@ def setup_custom_serialization(router: APIRouter):
 
 
 def setup_app(settings: Settings):
-    auth_manager = HTTPAuthManager(settings.controller.auth)
+    auth_settings = get_auth_settings(settings)
+    validate_auth_settings(auth_settings)
+    auth_manager = HTTPAuthManager(auth_settings)
     auth_dependency = build_fastapi_auth_dependencies(auth_manager)
     app = FastAPI(
         title="mrok Controller API",
