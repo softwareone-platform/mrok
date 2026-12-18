@@ -4,6 +4,7 @@ import typer
 from gunicorn.app.base import BaseApplication
 
 from mrok.cli.utils import number_of_workers
+from mrok.controller.dependencies.auth import get_auth_settings, validate_auth_settings
 from mrok.logging import get_logging_config
 
 
@@ -71,6 +72,7 @@ def register(app: typer.Typer) -> None:
         ] = False,
     ):
         """Run the mrok controller with Gunicorn and Uvicorn workers."""
+        validate_auth_settings(get_auth_settings(ctx.obj))
         options = {
             "bind": f"{host}:{port}",
             "workers": workers,

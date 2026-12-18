@@ -1,6 +1,7 @@
 import asyncio
 import base64
 import json
+import os
 import tempfile
 from collections.abc import AsyncGenerator, Callable, Generator
 from datetime import UTC, datetime, timedelta
@@ -19,6 +20,17 @@ from mrok.conf import Settings, get_settings
 from mrok.controller import ROOT_PATH
 from mrok.types.proxy import ASGIReceive, ASGISend, Message
 from tests.types import ReceiveFactory, SendFactory, SettingsFactory, StatusEventFactory
+
+
+def pytest_configure(config):
+    # settings.yaml defines no auth backends, and mrok.controller.app builds its app with
+    # get_settings() at import time. Set them before collection, as a deployment does.
+    os.environ.setdefault("MROK_CONTROLLER__AUTH__BACKENDS", "['oidc']")
+    os.environ.setdefault(
+        "MROK_CONTROLLER__AUTH__OIDC__CONFIG_URL", "http://example.com/openid-configuration"
+    )
+    os.environ.setdefault("MROK_CONTROLLER__AUTH__OIDC__AUDIENCE", "mrok-audience")
+    os.environ.setdefault("MROK_CONTROLLER__AUTH__OIDC__SUBJECT_CLAIM", "sub")
 
 
 @pytest.fixture

@@ -1,12 +1,16 @@
 import jwt
 import pytest
 from asgi_lifespan import LifespanManager
+from dynaconf import DataDict, Dynaconf
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from pytest_httpx import HTTPXMock
 from pytest_mock import MockerFixture
 
 from mrok.controller import ROOT_PATH
+from mrok.controller.app import setup_app
+from mrok.controller.dependencies.auth import get_auth_settings, validate_auth_settings
+from mrok.controller.errors import AuthenticationConfigError
 from tests.conftest import SettingsFactory
 
 
@@ -286,3 +290,47 @@ async def test_jwt_backend_exceptions(
     data = response.json()
     assert "detail" in data
     assert "Unauthorized" in data["detail"]
+
+
+@pytest.mark.parametrize(
+    "auth",
+    [
+        {},
+        {"backends": []},
+        {"backends": None},
+    ],
+)
+def test_validate_auth_settings_raises_when_no_backends(auth: dict):
+    with pytest.raises(
+        AuthenticationConfigError, match="No authentication backends are configured."
+    ):
+        validate_auth_settings(DataDict(auth))
+
+
+def test_validate_auth_settings_accepts_backends():
+    validate_auth_settings(DataDict({"backends": ["oidc"]}))
+
+
+def test_get_auth_settings_returns_auth_settings(settings_factory: SettingsFactory):
+    settings = settings_factory()
+
+    result = get_auth_settings(settings)
+
+    assert list(result.backends) == ["oidc"]
+
+
+def test_get_auth_settings_without_auth_section():
+    settings = Dynaconf(CONTROLLER={"pagination": {"limit": 5}})
+
+    result = get_auth_settings(settings)
+
+    assert result == {}
+
+
+def test_setup_app_raises_when_no_auth_backends(settings_factory: SettingsFactory):
+    settings = settings_factory(controller={"auth": {}})
+
+    with pytest.raises(
+        AuthenticationConfigError, match="No authentication backends are configured."
+    ):
+        setup_app(settings)
